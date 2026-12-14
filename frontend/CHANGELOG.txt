@@ -105,3 +105,9 @@ Time: 2026-12-14 22:22:06 IST
 Subject: Added a compact Mermaid knowledge graph summarizing the project's goals, decisions, implementation status, and next work.
 Files: PROJECT_CONTEXT_GRAPH.md, CHANGELOG.txt
 Reason: Preserve a quick project handoff so future work can resume without reviewing the full conversation.
+
+# Change 19
+Time: 2026-12-14 23:15:33 IST
+Subject: Connected customer and seller authentication, product search, and seller demo catalog onboarding to Supabase and FastAPI.
+Files: src/utils/api.js, src/App.jsx, src/components/AccountPage.jsx, src/components/Navbar.jsx, src/components/SearchResults.jsx, src/components/CartPage.jsx, src/components/SellerDashboard.jsx, .env.example, README.md, CHANGELOG.txt, ../backend/main.py, ../backend/README.md
+Reason: Begin replacing frontend-only account and catalog previews with live backend data while keeping sample listings owned by an authenticated seller.

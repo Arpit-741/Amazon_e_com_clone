@@ -4,7 +4,7 @@ import './CartPage.css'
 
 function CartPage({ items, onQuantityChange, onRemove, onContinueShopping, onViewProduct, onCheckout }) {
   const cartProducts = items
-    .map((item) => ({ ...item, product: products.find((product) => product.id === item.productId) }))
+    .map((item) => ({ ...item, product: item.product || products.find((product) => product.id === item.productId) }))
     .filter((item) => item.product)
   const subtotal = cartProducts.reduce((total, item) => total + item.product.price * item.quantity, 0)
   const itemCount = cartProducts.reduce((total, item) => total + item.quantity, 0)

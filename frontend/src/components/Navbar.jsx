@@ -34,7 +34,7 @@ function SearchIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
 }
 
-function Navbar({ cartItemCount = 0, onNavigate, onSearch }) {
+function Navbar({ cartItemCount = 0, currentUser, onSignOut, onNavigate, onSearch }) {
   const [category, setCategory] = useState('All')
   const [searchText, setSearchText] = useState('')
   const [activePanel, setActivePanel] = useState('')
@@ -99,11 +99,13 @@ function Navbar({ cartItemCount = 0, onNavigate, onSearch }) {
 
         <div className="nav-popover-anchor nav-account-anchor">
           <button className="nav-account nav-outline" type="button" onClick={() => togglePanel('account')} aria-expanded={activePanel === 'account'}>
-            <span className="nav-small">Hello, sign in</span><strong>Account &amp; Lists <span className="nav-chevron">▾</span></strong>
+            <span className="nav-small">Hello, {currentUser?.email || 'sign in'}</span><strong>Account &amp; Lists <span className="nav-chevron">▾</span></strong>
           </button>
           {activePanel === 'account' && <div className="nav-popover account-popover">
-            <button className="nav-yellow-button nav-signin-button" type="button" onClick={() => navigate('sign-in')}>Sign in</button>
-            <p>New customer? <button className="nav-text-button" type="button" onClick={() => navigate('sign-up')}>Start here.</button></p>
+            {currentUser
+              ? <button className="nav-yellow-button nav-signin-button" type="button" onClick={() => { setActivePanel(''); onSignOut?.() }}>Sign out</button>
+              : <><button className="nav-yellow-button nav-signin-button" type="button" onClick={() => navigate('sign-in')}>Sign in</button>
+                <p>New customer? <button className="nav-text-button" type="button" onClick={() => navigate('sign-up')}>Start here.</button></p></>}
             <hr />
             <strong>Your account</strong>
             <button type="button" onClick={() => navigate('orders')}>Your orders</button>

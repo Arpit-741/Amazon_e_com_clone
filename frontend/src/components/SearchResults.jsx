@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { productCategories, products } from '../data/products.js'
+import { apiRequest, isSupabaseConfigured, toFrontendProduct } from '../utils/api.js'
 import ProductCard from './ProductCard.jsx'
 import './SearchResults.css'
 
@@ -12,9 +13,33 @@ const sortOptions = [
 
 function SearchResults({ query = '', category = 'All', onCategoryChange, onClearFilters, onViewProduct, onAddToCart }) {
   const [sortBy, setSortBy] = useState('featured')
+  const [remoteProducts, setRemoteProducts] = useState(null)
+  const [remoteTotal, setRemoteTotal] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    if (!isSupabaseConfigured) {
+      setRemoteProducts(null)
+      return () => { cancelled = true }
+    }
+    const params = new URLSearchParams()
+    if (query.trim()) params.set('q', query.trim())
+    if (category !== 'All') params.set('category', category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
+    apiRequest(`/api/v1/products?${params.toString()}`)
+      .then((result) => {
+        if (cancelled) return
+        const rows = result.items || []
+        setRemoteProducts(rows.map((row) => toFrontendProduct(row, products.find((sample) => row.slug?.endsWith(sample.id)))))
+        setRemoteTotal(result.total || 0)
+      })
+      .catch(() => { if (!cancelled) setRemoteProducts(null) })
+    return () => { cancelled = true }
+  }, [category, query])
+
   const matchingProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase()
-    const filtered = products.filter((product) => {
+    const catalog = remoteProducts?.length ? remoteProducts : products
+    const filtered = catalog.filter((product) => {
       const searchableText = `${product.title} ${product.category} ${product.keywords}`.toLocaleLowerCase()
       const matchesQuery = !normalizedQuery || searchableText.includes(normalizedQuery)
       const matchesCategory = category === 'All' || product.category === category
@@ -25,7 +50,7 @@ function SearchResults({ query = '', category = 'All', onCategoryChange, onClear
     if (sortBy === 'price-high') filtered.sort((a, b) => b.price - a.price)
     if (sortBy === 'rating') filtered.sort((a, b) => b.rating - a.rating)
     return filtered
-  }, [category, query, sortBy])
+  }, [category, query, remoteProducts, sortBy])
 
   const title = query.trim()
     ? `Results for “${query.trim()}”`
@@ -35,7 +60,7 @@ function SearchResults({ query = '', category = 'All', onCategoryChange, onClear
     <section className="search-results-page" aria-labelledby="search-results-title">
       <header className="search-results-heading">
         <h1 id="search-results-title">{title}</h1>
-        <p>{matchingProducts.length} results</p>
+        <p>{remoteProducts?.length ? remoteTotal : matchingProducts.length} results</p>
       </header>
 
       <div className="search-results-layout">

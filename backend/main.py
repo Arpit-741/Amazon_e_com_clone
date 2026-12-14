@@ -281,6 +281,64 @@ async def list_seller_products(user: dict[str, Any] = Depends(current_user)) -> 
     )
 
 
+@app.post(f"{API_PREFIX}/seller/demo-products", tags=["seller"])
+async def seed_seller_demo_products(user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
+    """Add a small searchable demo catalog to the signed-in seller's own store."""
+    profiles = await _supabase_request(
+        "GET", "/rest/v1/seller_profiles", token=user["token"],
+        params={"select": "user_id,status", "user_id": f"eq.{user['id']}", "limit": "1"},
+    )
+    if not profiles or profiles[0]["status"] != "active":
+        raise HTTPException(status_code=403, detail="Create an active seller profile before adding demo products.")
+
+    current = await _supabase_request(
+        "GET", "/rest/v1/products", token=user["token"],
+        params={"select": "id", "seller_id": f"eq.{user['id']}", "limit": "1"},
+    )
+    if current:
+        return {"created": 0, "message": "This seller already has products; no demo items were added."}
+
+    categories = await _supabase_request(
+        "GET", "/rest/v1/categories", token=user["token"],
+        params={"select": "id,slug", "is_active": "eq.true"},
+    )
+    category_ids = {category["slug"]: category["id"] for category in categories or []}
+    samples = [
+        ("curtain-panel-set", "Blackout curtain panels for living room and bedroom", "home-kitchen", "A practical window dressing option for living rooms and bedrooms.", 1299, 18),
+        ("mens-grooming-kit", "Personal grooming kit with trimmer and daily care essentials", "beauty-personal-care", "Daily personal care essentials for an at-home grooming routine.", 899, 24),
+        ("compact-writing-desk", "Compact writing desk for a home office", "home-kitchen", "A compact desk for study, reading, or a small home office.", 5499, 8),
+        ("galaxy-smartphone", "Samsung Galaxy smartphone with S Pen", "electronics", "A Galaxy smartphone with a large display and integrated S Pen.", 109999, 6),
+        ("makeup-set", "Everyday makeup and cosmetics starter set", "beauty-personal-care", "A selection of cosmetics for everyday makeup looks.", 749, 30),
+        ("pet-companion-essentials", "Everyday essentials for dogs and cats", "pet-supplies", "Useful everyday care essentials for dog and cat households.", 599, 20),
+        ("kids-play-set", "Colorful airplane and car toy set for kids", "toys-games", "A bright vehicle play set for imaginative play.", 499, 25),
+        ("womens-fashion-edit", "Women’s clothing and accessories collection", "apparel", "A curated assortment of clothing and accessories for everyday styling.", 1699, 14),
+    ]
+    missing = sorted({category_slug for _, _, category_slug, _, _, _ in samples} - category_ids.keys())
+    if missing:
+        raise HTTPException(status_code=500, detail="The required product categories are missing from Supabase.")
+
+    seller_prefix = f"demo-{user['id'][:8]}-"
+    rows = [
+        {
+            "seller_id": user["id"],
+            "category_id": category_ids[category_slug],
+            "title": title,
+            "slug": f"{seller_prefix}{slug}",
+            "description": description,
+            "price": price,
+            "currency": "INR",
+            "stock": stock,
+            "status": "active",
+        }
+        for slug, title, category_slug, description, price, stock in samples
+    ]
+    created = await _supabase_request(
+        "POST", "/rest/v1/products", token=user["token"], params={"select": "id,slug,title"},
+        json=rows, prefer="return=representation",
+    )
+    return {"created": len(created or []), "products": created or []}
+
+
 @app.post(f"{API_PREFIX}/seller/products", tags=["seller"], status_code=201)
 async def create_seller_product(body: ProductInput, user: dict[str, Any] = Depends(current_user)) -> Any:
     rows = await _supabase_request(

@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import amazonLogo from '../../amazon_logo.png'
 import { formatPrice, products } from '../data/products.js'
+import { apiRequest } from '../utils/api.js'
 import './SellerDashboard.css'
 
 const dashboardTabs = [
@@ -26,9 +27,9 @@ const chartBars = [
   { day: 'Sun', height: 67 },
 ]
 
-function SellerDashboard({ onNavigate }) {
+function SellerDashboard({ onNavigate, onSignOut, authSession }) {
   const [activeTab, setActiveTab] = useState('overview')
-  const [inventory, setInventory] = useState(() => products.slice(0, 5).map((product, index) => ({
+  const [inventory, setInventory] = useState(() => authSession?.access_token ? [] : products.slice(0, 5).map((product, index) => ({
     id: product.id,
     title: product.title,
     image: product.image,
@@ -39,6 +40,56 @@ function SellerDashboard({ onNavigate }) {
   const [showProductForm, setShowProductForm] = useState(false)
   const [productForm, setProductForm] = useState({ title: '', price: '', stock: '' })
   const [productFeedback, setProductFeedback] = useState('')
+  const [storeName, setStoreName] = useState('Seller store')
+  const [isLoading, setIsLoading] = useState(Boolean(authSession?.access_token))
+  const [isSeeding, setIsSeeding] = useState(false)
+  const [dashboardCounts, setDashboardCounts] = useState(null)
+  const token = authSession?.access_token
+
+  const loadSellerData = async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const [profile, rows, counts] = await Promise.all([
+        apiRequest('/api/v1/seller/profile', { token }),
+        apiRequest('/api/v1/seller/products', { token }),
+        apiRequest('/api/v1/seller/dashboard', { token }),
+      ])
+      setStoreName(profile.store_name)
+      setInventory(rows.map((row) => {
+        const sample = products.find((product) => row.slug?.endsWith(product.id))
+        return {
+          id: row.id, title: row.title, image: row.image_url || sample?.image || null,
+          price: Number(row.price), stock: row.stock, status: row.status === 'active' ? 'Active' : row.status,
+        }
+      }))
+      setDashboardCounts(counts)
+      setProductFeedback('')
+    } catch (error) {
+      setProductFeedback(error.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => { loadSellerData() }, [token])
+
+  const loadDemoCatalog = async () => {
+    if (!token) return
+    setIsSeeding(true)
+    setProductFeedback('')
+    try {
+      const result = await apiRequest('/api/v1/seller/demo-products', { method: 'POST', token })
+      await loadSellerData()
+      setProductFeedback(result.created
+        ? `${result.created} sample products were added to your store.`
+        : result.message || 'Your sample catalog is ready.')
+    } catch (error) {
+      setProductFeedback(error.message)
+    } finally {
+      setIsSeeding(false)
+    }
+  }
 
   const openAddProduct = () => {
     setActiveTab('products')
@@ -84,7 +135,7 @@ function SellerDashboard({ onNavigate }) {
         <button className="seller-dashboard-brand" type="button" onClick={() => setActiveTab('overview')} aria-label="Seller dashboard home">
           <img src={amazonLogo} alt="Amazon" /><span>Seller Central</span>
         </button>
-        <div className="seller-dashboard-account"><span className="seller-store-indicator" />Everyday Finds <button type="button" onClick={() => onNavigate('seller-sign-in')}>Sign out</button></div>
+      <div className="seller-dashboard-account"><span className="seller-store-indicator" />{storeName} <button type="button" onClick={onSignOut || (() => onNavigate('seller-sign-in'))}>Sign out</button></div>
       </header>
 
       <div className="seller-dashboard-body">
@@ -93,15 +144,17 @@ function SellerDashboard({ onNavigate }) {
         </nav>
 
         <div className="seller-dashboard-main">
-          <div className="seller-dashboard-topline"><div><p className="seller-dashboard-eyebrow">Demo seller account</p><h1>{activeTab === 'overview' ? 'Dashboard overview' : dashboardTabs.find((tab) => tab.id === activeTab)?.label}</h1></div><button className="seller-add-product-button" type="button" onClick={openAddProduct}>+ Add a product</button></div>
-          <p className="seller-dashboard-demo-note">Sample dashboard data for the frontend preview.</p>
+          <div className="seller-dashboard-topline"><div><p className="seller-dashboard-eyebrow">{token ? storeName : 'Demo seller account'}</p><h1>{activeTab === 'overview' ? 'Dashboard overview' : dashboardTabs.find((tab) => tab.id === activeTab)?.label}</h1></div><button className="seller-add-product-button" type="button" onClick={openAddProduct}>+ Add a product</button></div>
+          <p className="seller-dashboard-demo-note">{token ? 'Connected to your Supabase seller account.' : 'Sample dashboard data for the frontend preview.'}</p>
+          {isLoading && <p className="seller-product-feedback" role="status">Loading seller data…</p>}
+          {productFeedback && <p className="seller-product-feedback" role="status">{productFeedback}</p>}
 
           {activeTab === 'overview' && <>
             <div className="seller-metrics">
               <article><span>Sales</span><strong>₹42,590</strong><small>Last 7 days</small></article>
               <article><span>Orders</span><strong>28</strong><small>Last 7 days</small></article>
               <article><span>Units sold</span><strong>36</strong><small>Last 7 days</small></article>
-              <article><span>Open listings</span><strong>{inventory.length}</strong><small>Active products</small></article>
+              <article><span>Open listings</span><strong>{dashboardCounts?.active_product_count ?? inventory.length}</strong><small>Active products</small></article>
             </div>
 
             <div className="seller-overview-grid">
@@ -114,6 +167,7 @@ function SellerDashboard({ onNavigate }) {
               <section className="seller-dashboard-panel seller-tasks-panel">
                 <h2>Complete your setup</h2>
                 <p>Keep your store ready for customers.</p>
+                {token && inventory.length === 0 && <button type="button" disabled={isSeeding} onClick={loadDemoCatalog}>{isSeeding ? 'Adding sample products…' : 'Load sample product catalog'}</button>}
                 <button type="button" onClick={openAddProduct}>Add your first product</button>
                 <button type="button" onClick={() => setActiveTab('products')}>Review your listings</button>
                 <button type="button" onClick={() => setActiveTab('orders')}>Check recent orders</button>
@@ -128,7 +182,7 @@ function SellerDashboard({ onNavigate }) {
 
           {activeTab === 'products' && <section className="seller-dashboard-panel seller-products-panel">
             <div className="seller-panel-heading"><div><h2>Manage inventory</h2><p>{inventory.length} active listings</p></div><button type="button" onClick={() => setShowProductForm((current) => !current)}>{showProductForm ? 'Cancel' : '+ Add a product'}</button></div>
-            {productFeedback && <p className="seller-product-feedback" role="status">{productFeedback}</p>}
+            {token && inventory.length === 0 && <button type="button" disabled={isSeeding} onClick={loadDemoCatalog}>{isSeeding ? 'Adding sample products…' : 'Load sample product catalog'}</button>}
             {showProductForm && <form className="seller-product-form" onSubmit={submitProduct}>
               <label>Product name<input required maxLength="90" value={productForm.title} onChange={(event) => setProductForm((current) => ({ ...current, title: event.target.value }))} /></label>
               <label>Price (₹)<input required type="number" min="1" step="1" value={productForm.price} onChange={(event) => setProductForm((current) => ({ ...current, price: event.target.value }))} /></label>

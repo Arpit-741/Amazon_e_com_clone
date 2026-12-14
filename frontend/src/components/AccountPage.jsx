@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import amazonLogoBlack from '../../amazon_logo_black.png'
+import { apiRequest, authRequest, saveSession } from '../utils/api.js'
 import './AccountPage.css'
 
 const pageCopy = {
@@ -54,25 +55,83 @@ const pageCopy = {
   },
 }
 
-function AccountPage({ page, onNavigate }) {
+function AccountPage({ page, onNavigate, onAuthenticated }) {
   const copy = pageCopy[page] || pageCopy['sign-in']
   const isSeller = page.startsWith('seller-')
   const isSignUp = page.endsWith('sign-up')
   const [values, setValues] = useState({})
   const [feedback, setFeedback] = useState('')
   const [showDashboardPreview, setShowDashboardPreview] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     if (isSignUp && values.password !== values.confirmPassword) {
       setFeedback('The passwords do not match. Please check them and try again.')
       setShowDashboardPreview(false)
       return
     }
-    setFeedback(isSignUp
-      ? 'This demo sign-up form is ready, but no account is created or stored yet.'
-      : 'This demo sign-in was submitted, but credentials are not verified yet.')
-    setShowDashboardPreview(page === 'seller-sign-in')
+    setIsSubmitting(true)
+    setFeedback('')
+    try {
+      const result = isSignUp
+        ? await authRequest('signup', {
+            email: values.email.trim(),
+            password: values.password,
+            data: {
+              full_name: values.name.trim(),
+              ...(isSeller ? { store_name: values.storeName.trim() } : {}),
+            },
+          })
+        : await authRequest('token?grant_type=password', {
+            email: values.email.trim(),
+            password: values.password,
+          })
+
+      if (!result.access_token) {
+        setFeedback('Check your email to confirm your account, then return here to sign in.')
+        return
+      }
+
+      if (isSeller) {
+        let sellerProfile
+        try {
+          sellerProfile = await apiRequest('/api/v1/seller/profile', { token: result.access_token })
+        } catch (error) {
+          if (!isSignUp && error.message.includes('not found')) {
+            const storeName = result.user?.user_metadata?.store_name
+            if (!storeName) throw new Error('This account has no seller profile yet. Create a seller account first.')
+            sellerProfile = await apiRequest('/api/v1/seller/profile', {
+              method: 'PUT', token: result.access_token,
+              body: { store_name: storeName, business_email: result.user.email },
+            })
+          } else if (isSignUp && error.message.includes('not found')) {
+            sellerProfile = await apiRequest('/api/v1/seller/profile', {
+              method: 'PUT', token: result.access_token,
+              body: { store_name: values.storeName.trim(), business_email: values.email.trim() },
+            })
+          } else {
+            throw error
+          }
+        }
+        if (!sellerProfile) {
+          sellerProfile = await apiRequest('/api/v1/seller/profile', {
+            method: 'PUT', token: result.access_token,
+            body: { store_name: values.storeName.trim(), business_email: values.email.trim() },
+          })
+        }
+      }
+
+      saveSession(result)
+      onAuthenticated?.(result)
+      setFeedback(isSeller ? 'Seller account connected. Opening your dashboard…' : 'You are signed in.')
+      onNavigate(isSeller ? 'seller-dashboard' : 'home')
+    } catch (error) {
+      setFeedback(error.message || 'Sign-in could not be completed. Please try again.')
+      setShowDashboardPreview(false)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -105,9 +164,9 @@ function AccountPage({ page, onNavigate }) {
               {field.name === 'password' && isSignUp && <small>Passwords must be at least 8 characters.</small>}
             </label>
           ))}
-          {feedback && <p className={`account-feedback${feedback.startsWith('This demo') ? ' account-feedback-success' : ''}`} role="status">{feedback}</p>}
+          {feedback && <p className={`account-feedback${feedback.includes('signed in') || feedback.includes('connected') || feedback.includes('Check your email') ? ' account-feedback-success' : ''}`} role="status">{feedback}</p>}
           {showDashboardPreview && <button className="account-demo-dashboard" type="button" onClick={() => onNavigate('seller-dashboard')}>Open seller dashboard preview</button>}
-          <button className="account-submit" type="submit">{copy.submit}</button>
+          <button className="account-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Please wait…' : copy.submit}</button>
         </form>
         <p className="account-terms">By continuing, you agree to the Amazon Clone Conditions of Use and Privacy Notice.</p>
         {!isSeller && !isSignUp && <details className="account-help">

@@ -10,6 +10,7 @@ import AccountPage from './components/AccountPage.jsx'
 import SellerDashboard from './components/SellerDashboard.jsx'
 import BazaarPage from './components/BazaarPage.jsx'
 import Footer from './components/Footer.jsx'
+import { apiRequest, authRequest, readSession, saveSession, toFrontendProduct } from './utils/api.js'
 
 const pageTitles = {
   'sign-in': 'Sign in',
@@ -25,6 +26,8 @@ const pageTitles = {
   bazaar: 'Amazon Bazaar',
 }
 
+const isDatabaseId = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value || '')
+
 function App() {
   const [page, setPage] = useState('home')
   const [search, setSearch] = useState({ query: '', category: 'All' })
@@ -32,6 +35,24 @@ function App() {
   const [productReturnPage, setProductReturnPage] = useState('search')
   const [cartItems, setCartItems] = useState([])
   const [cartNotice, setCartNotice] = useState('')
+  const [authSession, setAuthSession] = useState(readSession)
+
+  useEffect(() => {
+    const token = authSession?.access_token
+    if (!token) return
+    let cancelled = false
+    apiRequest('/api/v1/cart', { token }).then((rows) => {
+      if (cancelled) return
+      setCartItems((rows || []).map((row) => ({
+        productId: row.product_id,
+        quantity: row.quantity,
+        product: toFrontendProduct(row.products || {}),
+      })))
+    }).catch(() => {
+      if (!cancelled) setCartNotice('Your saved cart could not be loaded. Please sign in again.')
+    })
+    return () => { cancelled = true }
+  }, [authSession?.access_token])
 
   const handleSearch = (query, category) => {
     setSearch({ query, category })
@@ -41,7 +62,19 @@ function App() {
 
   const handleNavigate = (nextPage) => {
     setCartNotice('')
-    setPage(nextPage)
+    setPage(nextPage === 'seller-dashboard' && !authSession?.access_token ? 'seller-sign-in' : nextPage)
+  }
+
+  const handleSignOut = async () => {
+    try {
+      await authRequest('logout', {}, authSession?.access_token)
+    } catch {
+      // The local session should still be removed if the network is unavailable.
+    }
+    saveSession(null)
+    setAuthSession(null)
+    setCartItems([])
+    setPage('home')
   }
 
   const handleViewProduct = (product) => {
@@ -52,7 +85,22 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const handleAddToCart = (product, quantity = 1) => {
+  const handleAddToCart = async (product, quantity = 1) => {
+    if (authSession?.access_token && isDatabaseId(product.id)) {
+      try {
+        await apiRequest('/api/v1/cart/items', {
+          method: 'POST', token: authSession.access_token,
+          body: { product_id: product.id, quantity },
+        })
+        const rows = await apiRequest('/api/v1/cart', { token: authSession.access_token })
+        setCartItems(rows.map((row) => ({ productId: row.product_id, quantity: row.quantity, product: toFrontendProduct(row.products || {}) })))
+        setCartNotice(`${product.title} added to your cart.`)
+        return
+      } catch (error) {
+        setCartNotice(error.message || 'The item could not be added to your cart.')
+        return
+      }
+    }
     setCartItems((currentItems) => {
       const existingItem = currentItems.find((item) => item.productId === product.id)
       if (existingItem) {
@@ -65,8 +113,31 @@ function App() {
     setCartNotice(`${product.title} added to your cart.`)
   }
 
-  const handleCartQuantityChange = (productId, quantity) => {
+  const handleCartQuantityChange = async (productId, quantity) => {
+    if (authSession?.access_token && isDatabaseId(productId)) {
+      try {
+        await apiRequest(`/api/v1/cart/items/${productId}`, {
+          method: 'PATCH', token: authSession.access_token, body: { quantity },
+        })
+        setCartItems((currentItems) => currentItems.map((item) => item.productId === productId ? { ...item, quantity } : item))
+      } catch (error) {
+        setCartNotice(error.message || 'The cart quantity could not be changed.')
+      }
+      return
+    }
     setCartItems((currentItems) => currentItems.map((item) => item.productId === productId ? { ...item, quantity } : item))
+  }
+
+  const handleRemoveCartItem = async (productId) => {
+    if (authSession?.access_token && isDatabaseId(productId)) {
+      try {
+        await apiRequest(`/api/v1/cart/items/${productId}`, { method: 'DELETE', token: authSession.access_token })
+      } catch (error) {
+        setCartNotice(error.message || 'The item could not be removed.')
+        return
+      }
+    }
+    setCartItems((currentItems) => currentItems.filter((item) => item.productId !== productId))
   }
 
   const cartItemCount = cartItems.reduce((total, item) => total + item.quantity, 0)
@@ -80,7 +151,7 @@ function App() {
 
   return (
     <>
-      {!isAccountPage && !isSellerDashboard && <Navbar cartItemCount={cartItemCount} onNavigate={handleNavigate} onSearch={handleSearch} />}
+      {!isAccountPage && !isSellerDashboard && <Navbar cartItemCount={cartItemCount} currentUser={authSession?.user} onSignOut={handleSignOut} onNavigate={handleNavigate} onSearch={handleSearch} />}
       {cartNotice && <div className="cart-notice" role="status" aria-live="polite">
         <span>{cartNotice}</span>
         <button type="button" onClick={() => { setPage('cart'); setCartNotice('') }}>View cart</button>
@@ -120,13 +191,13 @@ function App() {
         {page === 'cart' && <CartPage
           items={cartItems}
           onQuantityChange={handleCartQuantityChange}
-          onRemove={(productId) => setCartItems((currentItems) => currentItems.filter((item) => item.productId !== productId))}
+          onRemove={handleRemoveCartItem}
           onContinueShopping={() => setPage('home')}
           onViewProduct={handleViewProduct}
           onCheckout={() => handleNavigate('sign-in')}
         />}
-        {isAccountPage && <AccountPage key={page} page={page} onNavigate={handleNavigate} />}
-        {isSellerDashboard && <SellerDashboard onNavigate={handleNavigate} />}
+        {isAccountPage && <AccountPage key={page} page={page} onNavigate={handleNavigate} onAuthenticated={setAuthSession} />}
+        {isSellerDashboard && <SellerDashboard authSession={authSession} onSignOut={handleSignOut} onNavigate={handleNavigate} />}
         {page !== 'home' && page !== 'search' && page !== 'product' && page !== 'cart' && page !== 'bazaar' && page !== 'deals' && !isAccountPage && !isSellerDashboard && <section className="page-message">
           <h1>{title || 'Amazon Clone'}</h1>
           <p>This page is planned for a later step. You can already reach it from the navigation.</p>
