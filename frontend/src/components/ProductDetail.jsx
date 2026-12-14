@@ -14,6 +14,10 @@ function ProductDetail({ product, onBack, onAddToCart, onViewCart }) {
     )
   }
 
+  const hasStockData = Number.isFinite(Number(product.stock))
+  const inStock = !hasStockData || Number(product.stock) > 0
+  const quantityLimit = hasStockData ? Math.min(10, Math.max(1, Number(product.stock))) : 10
+
   return (
     <section className="product-detail-page" aria-labelledby="product-detail-title">
       <button className="product-detail-back" type="button" onClick={onBack}>‹ Back to results</button>
@@ -43,14 +47,14 @@ function ProductDetail({ product, onBack, onAddToCart, onViewCart }) {
         <aside className="product-detail-buybox" aria-label="Purchase options">
           <p className="buybox-price">{formatPrice(product.price)}</p>
           <p className="buybox-delivery"><strong>FREE delivery</strong> on eligible orders.</p>
-          <p className="buybox-stock">In stock</p>
+          <p className="buybox-stock">{inStock ? 'In stock' : 'Currently unavailable'}</p>
           <label className="buybox-quantity">
             Quantity:
             <select value={quantity} onChange={(event) => setQuantity(Number(event.target.value))}>
-              {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => <option value={value} key={value}>{value}</option>)}
+              {Array.from({ length: quantityLimit }, (_, index) => index + 1).map((value) => <option value={value} key={value}>{value}</option>)}
             </select>
           </label>
-          <button className="buybox-add" type="button" onClick={() => onAddToCart?.(product, quantity)}>Add to Cart</button>
+          <button className="buybox-add" type="button" disabled={!inStock} onClick={() => onAddToCart?.(product, quantity)}>Add to Cart</button>
           <button className="buybox-view-cart" type="button" onClick={onViewCart}>Go to Cart</button>
           <p className="buybox-seller">Ships from and sold by Amazon Clone.</p>
         </aside>

@@ -31,6 +31,6 @@ A college project frontend built with React and Vite. The first setup is intenti
 - `src/utils/api.js` contains the Supabase Auth and FastAPI request helpers.
 - `AMAZON_IN_SURVEY.md` records the Amazon.in homepage survey and a proposed homepage section plan.
 
-Customer and seller sign-in/sign-up use Supabase Auth. Product search, seller listing creation, and signed-in cart reads/updates use FastAPI; local products remain a fallback before the database has listings. A signed-in seller with an empty store can add sample products from the seller dashboard.
+Customer and seller sign-in/sign-up use Supabase Auth. Product search, seller listings, signed-in cart actions, checkout, order history, and seller order summaries use FastAPI; local products remain a fallback before the database has listings. The simulated card choice is for demonstration only and does not process real payments.
 
 The original static page is retained as `legacy-static.html`, alongside its existing CSS and image assets, for reference while the React pages are built.

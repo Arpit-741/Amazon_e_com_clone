@@ -1,0 +1,20 @@
+.order-history-page { max-width: 1180px; min-height: 55vh; margin: 0 auto; padding: 28px 22px 60px; color: #0f1111; }
+.order-history-page > h1 { margin: 0 0 22px; font-size: 30px; font-weight: 500; }
+.order-history-empty { padding: 30px; border: 1px solid #d5d9d9; border-radius: 8px; text-align: center; }
+.order-history-empty h2 { margin-top: 0; }
+.order-history-empty button { min-height: 38px; padding: 0 20px; border: 1px solid #fcd200; border-radius: 20px; background: #ffd814; cursor: pointer; }
+.order-history-error { padding: 14px; border: 1px solid #c40000; border-radius: 5px; color: #b12704; }
+.order-history-list { display: grid; gap: 16px; }
+.order-history-card { overflow: hidden; border: 1px solid #d5d9d9; border-radius: 8px; background: #fff; }
+.order-history-card > header { display: flex; flex-wrap: wrap; gap: 24px; padding: 14px 18px; background: #f0f2f2; }
+.order-history-card > header div { display: grid; gap: 4px; }
+.order-history-card > header span { color: #565959; font-size: 11px; }
+.order-history-card > header strong { font-size: 12px; font-weight: 500; }
+.order-history-total { margin-left: auto; }
+.order-history-body { display: grid; grid-template-columns: minmax(180px, .7fr) 1.3fr; gap: 18px; padding: 18px; }
+.order-history-body h2 { margin: 0 0 6px; color: #167d36; font-size: 17px; }
+.order-history-body p { margin: 0; color: #565959; font-size: 13px; text-transform: capitalize; }
+.order-history-body ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.order-history-body li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.order-history-body li span { white-space: nowrap; color: #565959; }
+@media (max-width: 620px) { .order-history-body { grid-template-columns: 1fr; } .order-history-card > header { gap: 14px; } }

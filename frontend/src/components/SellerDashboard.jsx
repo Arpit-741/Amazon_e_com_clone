@@ -78,6 +78,13 @@ function SellerDashboard({ onNavigate, onSignOut, authSession }) {
 
   useEffect(() => { loadSellerData() }, [token])
 
+  const liveSalesBars = dashboardCounts?.sales_by_day
+  const chartValues = liveSalesBars?.map((item) => Number(item.sales)) || []
+  const maxDailySales = Math.max(...chartValues, 1)
+  const displayChartBars = liveSalesBars
+    ? liveSalesBars.map((item) => ({ day: item.day, height: chartValues.every((value) => value === 0) ? 5 : Math.max(5, Number(item.sales) / maxDailySales * 100) }))
+    : chartBars
+
   const loadDemoCatalog = async () => {
     if (!token) return
     setIsSeeding(true)
@@ -153,12 +160,16 @@ function SellerDashboard({ onNavigate, onSignOut, authSession }) {
       <table className="seller-table">
         <thead><tr><th>Order</th><th>Date</th><th>Product</th><th>Total</th><th>Status</th></tr></thead>
         <tbody>
-          {sampleOrders.map((order) => {
+          {(token ? dashboardCounts?.recent_orders || [] : sampleOrders).map((order) => {
             const product = products[order.index]
+            const date = token && order.created_at ? new Date(order.created_at).toLocaleDateString('en-IN') : order.date
+            const productTitle = token ? order.product_summary : product?.title
+            const total = token ? order.total : product?.price
             return <tr key={order.id}>
-              <td>{order.id}</td><td>{order.date}</td><td>{product.title}</td><td>{formatPrice(product.price)}</td><td><span className={`seller-order-status status-${order.status.toLowerCase()}`}>{order.status}</span></td>
+              <td>{order.id}</td><td>{date}</td><td>{productTitle}</td><td>{formatPrice(Number(total) || 0)}</td><td><span className={`seller-order-status status-${order.status.toLowerCase()}`}>{order.status}</span></td>
             </tr>
           })}
+          {token && !dashboardCounts?.recent_orders?.length && <tr><td colSpan="5">No orders have been placed for your products yet.</td></tr>}
         </tbody>
       </table>
     </div>
@@ -186,17 +197,17 @@ function SellerDashboard({ onNavigate, onSignOut, authSession }) {
 
           {activeTab === 'overview' && <>
             <div className="seller-metrics">
-              <article><span>Sales</span><strong>₹42,590</strong><small>Last 7 days</small></article>
-              <article><span>Orders</span><strong>28</strong><small>Last 7 days</small></article>
-              <article><span>Units sold</span><strong>36</strong><small>Last 7 days</small></article>
+              <article><span>Sales</span><strong>{token ? formatPrice(dashboardCounts?.total_sales || 0) : '₹42,590'}</strong><small>{token ? 'Non-cancelled orders' : 'Last 7 days · sample'}</small></article>
+              <article><span>Orders</span><strong>{token ? dashboardCounts?.order_count || 0 : 28}</strong><small>{token ? 'Non-cancelled orders' : 'Last 7 days · sample'}</small></article>
+              <article><span>Units ordered</span><strong>{token ? dashboardCounts?.units_ordered || 0 : 36}</strong><small>{token ? 'Non-cancelled orders' : 'Sample data'}</small></article>
               <article><span>Open listings</span><strong>{dashboardCounts?.active_product_count ?? inventory.length}</strong><small>Active products</small></article>
             </div>
 
             <div className="seller-overview-grid">
               <section className="seller-dashboard-panel seller-sales-panel">
-                <div className="seller-panel-heading"><div><h2>Sales</h2><p>Last 7 days</p></div><strong>₹42,590</strong></div>
+                <div className="seller-panel-heading"><div><h2>Sales</h2><p>{token ? 'Order totals by date · last 7 days' : 'Last 7 days · sample'}</p></div><strong>{token ? formatPrice(dashboardCounts?.total_sales || 0) : '₹42,590'}</strong></div>
                 <div className="seller-sales-chart" role="img" aria-label="Sample sales chart for the last seven days">
-                  {chartBars.map((bar) => <div className="seller-chart-column" key={bar.day}><div className="seller-chart-bar" style={{ height: `${bar.height}%` }} /><span>{bar.day}</span></div>)}
+                  {displayChartBars.map((bar) => <div className="seller-chart-column" key={bar.day}><div className="seller-chart-bar" style={{ height: `${bar.height}%` }} /><span>{bar.day}</span></div>)}
                 </div>
               </section>
               <section className="seller-dashboard-panel seller-tasks-panel">
@@ -210,7 +221,7 @@ function SellerDashboard({ onNavigate, onSignOut, authSession }) {
             </div>
 
             <section className="seller-dashboard-panel seller-recent-orders">
-              <div className="seller-panel-heading"><div><h2>Recent orders</h2><p>Latest sample activity</p></div><button type="button" onClick={() => setActiveTab('orders')}>View all orders</button></div>
+              <div className="seller-panel-heading"><div><h2>Recent orders</h2><p>{token ? 'Latest orders for your products' : 'Latest sample activity'}</p></div><button type="button" onClick={() => setActiveTab('orders')}>View all orders</button></div>
               {renderOrders(true)}
             </section>
           </>}
@@ -239,9 +250,9 @@ function SellerDashboard({ onNavigate, onSignOut, authSession }) {
           {activeTab === 'orders' && <section className="seller-dashboard-panel seller-orders-panel"><h2>Manage orders</h2><p>Order activity shown here is sample preview data.</p>{renderOrders()}</section>}
 
           {activeTab === 'reports' && <section className="seller-dashboard-panel seller-report-panel">
-            <h2>Business reports</h2><p>Sample performance summary for the last 7 days.</p>
-            <div className="seller-report-cards"><article><span>Ordered product sales</span><strong>₹42,590</strong><small>+8.4% compared with previous week</small></article><article><span>Units ordered</span><strong>36</strong><small>Across 28 sample orders</small></article><article><span>Average order value</span><strong>₹1,521</strong><small>Sample store performance</small></article></div>
-            <div className="seller-report-chart"><h3>Daily sales</h3><div className="seller-sales-chart" role="img" aria-label="Sample daily sales chart">{chartBars.map((bar) => <div className="seller-chart-column" key={bar.day}><div className="seller-chart-bar" style={{ height: `${bar.height}%` }} /><span>{bar.day}</span></div>)}</div></div>
+            <h2>Business reports</h2><p>{token ? 'Sales and order totals from your store.' : 'Sample performance summary for the last 7 days.'}</p>
+            <div className="seller-report-cards"><article><span>Ordered product sales</span><strong>{token ? formatPrice(dashboardCounts?.total_sales || 0) : '₹42,590'}</strong><small>{token ? 'Non-cancelled order totals' : '+8.4% · sample data'}</small></article><article><span>Units ordered</span><strong>{token ? dashboardCounts?.units_ordered || 0 : 36}</strong><small>{token ? `Across ${dashboardCounts?.order_count || 0} orders` : 'Sample orders'}</small></article><article><span>Average order value</span><strong>{token && dashboardCounts?.order_count ? formatPrice(dashboardCounts.total_sales / dashboardCounts.order_count) : token ? formatPrice(0) : '₹1,521'}</strong><small>{token ? 'Based on current order totals' : 'Sample store performance'}</small></article></div>
+            <div className="seller-report-chart"><h3>Daily sales</h3><div className="seller-sales-chart" role="img" aria-label="Sales by day for the last seven days">{displayChartBars.map((bar) => <div className="seller-chart-column" key={bar.day}><div className="seller-chart-bar" style={{ height: `${bar.height}%` }} /><span>{bar.day}</span></div>)}</div></div>
           </section>}
         </div>
       </div>

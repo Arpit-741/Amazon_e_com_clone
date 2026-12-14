@@ -18,7 +18,7 @@ Open `http://127.0.0.1:8000/docs` for interactive API documentation and `http://
 
 ## Supabase project
 
-The project URL and publishable key are configured in the local `.env`. The schema in `supabase/schema.sql` has been applied to the hosted project. Keep `.env` private; never put a Supabase secret/service-role key in frontend configuration. Browser sign-in uses Supabase Auth, then sends its access token to this API as `Authorization: Bearer <access_token>`.
+The project URL and publishable key are configured in the local `.env`. The baseline in `supabase/schema.sql` has been applied to the hosted project; incremental database changes are stored in `supabase/migrations/`. For a fresh project, apply the baseline first, then apply migrations in filename order; apply migrations to the hosted project before using their corresponding endpoints. Keep `.env` private; never put a Supabase secret/service-role key in frontend configuration. Browser sign-in uses Supabase Auth, then sends its access token to this API as `Authorization: Bearer <access_token>`.
 
 ## Initial routes
 
@@ -29,9 +29,13 @@ The project URL and publishable key are configured in the local `.env`. The sche
 | GET | `/api/v1/products/{product_id}` | View one active product |
 | GET/POST | `/api/v1/cart`, `/api/v1/cart/items` | Read and add customer cart items |
 | PATCH/DELETE | `/api/v1/cart/items/{product_id}` | Change/remove a cart item |
+| POST | `/api/v1/orders/checkout` | Validate stock, create an order, and clear the cart atomically |
+| GET | `/api/v1/orders` | Read the signed-in customer's order history |
 | GET/PUT | `/api/v1/seller/profile` | Read/create a seller profile |
 | GET/POST/PATCH | `/api/v1/seller/products` | List and manage the current seller's products |
 | POST | `/api/v1/seller/demo-products` | Add eight sample products to an empty signed-in seller store |
-| GET | `/api/v1/seller/dashboard` | Product counts for the seller dashboard |
+| GET | `/api/v1/seller/dashboard`, `/api/v1/seller/orders` | Seller product counts, order totals, daily sales, and recent orders |
 
-The demo catalog route requires an active seller profile and creates products owned by that seller. There is no checkout/payment route yet; order tables are reserved for a later project step.
+The demo catalog route requires an active seller profile and creates products owned by that seller.
+
+Checkout offers cash on delivery or a simulated card payment. The simulated option only marks an order as paid for the college demo; the app does not collect card data or make real charges. The atomic checkout function checks availability, writes order snapshots, decrements stock, and clears the buyer's cart together.

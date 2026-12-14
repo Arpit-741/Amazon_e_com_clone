@@ -10,12 +10,15 @@ import AccountPage from './components/AccountPage.jsx'
 import SellerDashboard from './components/SellerDashboard.jsx'
 import BazaarPage from './components/BazaarPage.jsx'
 import Footer from './components/Footer.jsx'
+import CheckoutPage from './components/CheckoutPage.jsx'
+import OrderHistory from './components/OrderHistory.jsx'
 import { apiRequest, authRequest, readSession, saveSession, toFrontendProduct } from './utils/api.js'
 
 const pageTitles = {
   'sign-in': 'Sign in',
   'sign-up': 'Create your account',
   orders: 'Your Orders',
+  checkout: 'Checkout',
   'seller-sign-in': 'Sell on Amazon Clone',
   'seller-sign-up': 'Create your seller account',
   'seller-dashboard': 'Seller dashboard',
@@ -65,7 +68,8 @@ function App() {
 
   const handleNavigate = (nextPage) => {
     setCartNotice('')
-    setPage(nextPage === 'seller-dashboard' && !authSession?.access_token ? 'seller-sign-in' : nextPage)
+    const protectedPage = ['seller-dashboard', 'checkout', 'orders'].includes(nextPage)
+    setPage(protectedPage && !authSession?.access_token ? 'sign-in' : nextPage)
   }
 
   const handleSignOut = async () => {
@@ -197,11 +201,18 @@ function App() {
           onRemove={handleRemoveCartItem}
           onContinueShopping={() => setPage('home')}
           onViewProduct={handleViewProduct}
-          onCheckout={() => handleNavigate('sign-in')}
+          onCheckout={() => handleNavigate(authSession?.access_token ? 'checkout' : 'sign-in')}
         />}
+        {page === 'checkout' && <CheckoutPage
+          items={cartItems}
+          token={authSession?.access_token}
+          onOrderComplete={() => setCartItems([])}
+          onNavigate={handleNavigate}
+        />}
+        {page === 'orders' && <OrderHistory token={authSession?.access_token} onNavigate={handleNavigate} />}
         {isAccountPage && <AccountPage key={page} page={page} onNavigate={handleNavigate} onAuthenticated={setAuthSession} />}
         {isSellerDashboard && <SellerDashboard authSession={authSession} onSignOut={handleSignOut} onNavigate={handleNavigate} />}
-        {page !== 'home' && page !== 'search' && page !== 'product' && page !== 'cart' && page !== 'bazaar' && page !== 'deals' && !isAccountPage && !isSellerDashboard && <section className="page-message">
+        {page !== 'home' && page !== 'search' && page !== 'product' && page !== 'cart' && page !== 'checkout' && page !== 'orders' && page !== 'bazaar' && page !== 'deals' && !isAccountPage && !isSellerDashboard && <section className="page-message">
           <h1>{title || 'Amazon Clone'}</h1>
           <p>This page is planned for a later step. You can already reach it from the navigation.</p>
           <button className="shop-button" type="button" onClick={() => setPage('home')}>Back to home</button>

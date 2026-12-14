@@ -10,10 +10,11 @@ from __future__ import annotations
 import os
 import asyncio
 import json as json_lib
+from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
@@ -88,6 +89,20 @@ class ProductInput(BaseModel):
     stock: int = Field(default=0, ge=0)
     image_url: HttpUrl | None = None
     status: str = Field(default="draft", pattern=r"^(draft|active|archived)$")
+
+
+class ShippingAddressInput(BaseModel):
+    full_name: str = Field(min_length=1, max_length=120)
+    address_line: str = Field(min_length=1, max_length=300)
+    city: str = Field(min_length=1, max_length=100)
+    state: str = Field(min_length=1, max_length=100)
+    postal_code: str = Field(min_length=3, max_length=20)
+    phone: str = Field(min_length=6, max_length=30)
+
+
+class CheckoutInput(BaseModel):
+    shipping_address: ShippingAddressInput
+    payment_method: Literal["cash_on_delivery", "demo_card"] = "cash_on_delivery"
 
 
 def _ensure_configured() -> None:
@@ -249,6 +264,30 @@ async def remove_cart_item(product_id: UUID, user: dict[str, Any] = Depends(curr
     )
 
 
+@app.post(f"{API_PREFIX}/orders/checkout", tags=["orders"], status_code=201)
+async def checkout(body: CheckoutInput, user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
+    result = await _supabase_request(
+        "POST", "/rest/v1/rpc/checkout_cart", token=user["token"],
+        json={
+            "p_shipping_address": body.shipping_address.model_dump(),
+            "p_payment_method": body.payment_method,
+        },
+    )
+    return result
+
+
+@app.get(f"{API_PREFIX}/orders", tags=["orders"])
+async def list_customer_orders(user: dict[str, Any] = Depends(current_user)) -> list[dict[str, Any]]:
+    return await _supabase_request(
+        "GET", "/rest/v1/orders", token=user["token"],
+        params={
+            "select": "id,status,subtotal,currency,payment_method,payment_status,shipping_address,created_at,order_items(id,product_id,product_title,unit_price,quantity,line_total,currency)",
+            "buyer_id": f"eq.{user['id']}",
+            "order": "created_at.desc",
+        },
+    )
+
+
 @app.put(f"{API_PREFIX}/seller/profile", tags=["seller"])
 async def save_seller_profile(
     body: SellerProfileInput, user: dict[str, Any] = Depends(current_user)
@@ -362,6 +401,73 @@ async def update_seller_product(
     return rows[0]
 
 
+async def _seller_order_summary(token: str, seller_id: str) -> dict[str, Any]:
+    lines = await _supabase_request(
+        "GET", "/rest/v1/order_items", token=token,
+        params={
+            "select": "order_id,product_title,quantity,line_total,currency,orders!inner(id,status,created_at,payment_method,payment_status)",
+            "seller_id": f"eq.{seller_id}",
+            "order": "created_at.desc",
+        },
+    )
+    order_map: dict[str, dict[str, Any]] = {}
+    for line in lines or []:
+        order = line.get("orders") or {}
+        order_id = line.get("order_id")
+        if not order_id or not order:
+            continue
+        summary = order_map.setdefault(order_id, {
+            "id": order_id,
+            "status": order.get("status", "pending"),
+            "payment_method": order.get("payment_method", "cash_on_delivery"),
+            "payment_status": order.get("payment_status", "pending"),
+            "created_at": order.get("created_at"),
+            "total": 0.0,
+            "units": 0,
+            "products": [],
+            "currency": line.get("currency", "INR"),
+        })
+        summary["total"] += float(line.get("line_total") or 0)
+        summary["units"] += int(line.get("quantity") or 0)
+        summary["products"].append(line.get("product_title", "Product"))
+
+    orders = sorted(order_map.values(), key=lambda item: item.get("created_at") or "", reverse=True)
+    active_orders = [order for order in orders if order["status"] != "cancelled"]
+    sales_by_date: dict[str, float] = {}
+    for order in active_orders:
+        if order.get("created_at"):
+            day = order["created_at"][:10]
+            sales_by_date[day] = sales_by_date.get(day, 0.0) + order["total"]
+
+    today = datetime.now(timezone.utc).date()
+    sales_by_day = []
+    for offset in range(6, -1, -1):
+        day = today - timedelta(days=offset)
+        date_key = day.isoformat()
+        sales_by_day.append({
+            "date": date_key,
+            "day": day.strftime("%a"),
+            "sales": round(sales_by_date.get(date_key, 0.0), 2),
+        })
+
+    for order in orders:
+        order["product_summary"] = ", ".join(order.pop("products"))
+        order["total"] = round(order["total"], 2)
+    return {
+        "order_count": len(active_orders),
+        "units_ordered": sum(order["units"] for order in active_orders),
+        "total_sales": round(sum(order["total"] for order in active_orders), 2),
+        "recent_orders": orders[:10],
+        "sales_by_day": sales_by_day,
+    }
+
+
+@app.get(f"{API_PREFIX}/seller/orders", tags=["seller"])
+async def list_seller_orders(user: dict[str, Any] = Depends(current_user)) -> list[dict[str, Any]]:
+    summary = await _seller_order_summary(user["token"], user["id"])
+    return summary["recent_orders"]
+
+
 @app.get(f"{API_PREFIX}/seller/dashboard", tags=["seller"])
 async def seller_dashboard(user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
     rows = await _supabase_request(
@@ -369,8 +475,10 @@ async def seller_dashboard(user: dict[str, Any] = Depends(current_user)) -> dict
         params={"select": "id,status,stock", "seller_id": f"eq.{user['id']}"},
     )
     products = rows or []
+    order_summary = await _seller_order_summary(user["token"], user["id"])
     return {
         "product_count": len(products),
         "active_product_count": sum(item["status"] == "active" for item in products),
         "out_of_stock_count": sum(item["stock"] == 0 for item in products),
+        **order_summary,
     }
