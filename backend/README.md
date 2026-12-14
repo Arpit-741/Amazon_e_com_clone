@@ -18,7 +18,7 @@ Open `http://127.0.0.1:8000/docs` for interactive API documentation and `http://
 
 ## Supabase project
 
-The project URL and publishable key are configured in the local `.env`. The baseline in `supabase/schema.sql` has been applied to the hosted project; incremental database changes are stored in `supabase/migrations/`. For a fresh project, apply the baseline first, then apply migrations in filename order; apply migrations to the hosted project before using their corresponding endpoints. Keep `.env` private; never put a Supabase secret/service-role key in frontend configuration. Browser sign-in uses Supabase Auth, then sends its access token to this API as `Authorization: Bearer <access_token>`.
+The project URL and publishable key are configured in the local `.env`. The hosted project is tracked by the ordered SQL files in `supabase/migrations/`; `schema.sql` is the readable initial baseline and matches the first migration. For a fresh project, apply the migration files in filename order. Apply migrations before using their corresponding endpoints. Keep `.env` private; never put a Supabase secret/service-role key in frontend configuration. Browser sign-in uses Supabase Auth, then sends its access token to this API as `Authorization: Bearer <access_token>`.
 
 ## Initial routes
 

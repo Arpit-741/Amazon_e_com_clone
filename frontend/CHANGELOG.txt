@@ -121,5 +121,5 @@ Reason: Let customers and sellers use persistent Supabase products and cart reco
 # Change 21
 Time: 2026-12-14 23:47:13 IST
 Subject: Added checkout, order history, mock payment, atomic inventory updates, and seller order analytics.
-Files: src/App.jsx, src/components/CheckoutPage.jsx, src/components/CheckoutPage.css, src/components/OrderHistory.jsx, src/components/OrderHistory.css, src/components/ProductDetail.jsx, src/components/SellerDashboard.jsx, ../backend/main.py, ../backend/supabase/migrations/20261214180752_checkout_orders.sql, ../backend/README.md, README.md, CHANGELOG.txt
+Files: src/App.jsx, src/components/CheckoutPage.jsx, src/components/CheckoutPage.css, src/components/OrderHistory.jsx, src/components/OrderHistory.css, src/components/ProductDetail.jsx, src/components/SellerDashboard.jsx, ../backend/main.py, ../backend/supabase/migrations/, ../backend/README.md, README.md, CHANGELOG.txt
 Reason: Complete the customer purchase flow and replace seller sample sales data with database-backed order summaries.
