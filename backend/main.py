@@ -185,6 +185,17 @@ async def health() -> dict[str, Any]:
     }
 
 
+@app.get("/", tags=["system"])
+async def service_info() -> dict[str, str]:
+    """Give visitors a useful landing response instead of FastAPI's 404."""
+    return {
+        "name": "Amazon Clone API",
+        "status": "ok",
+        "docs": "/docs",
+        "health": "/health",
+    }
+
+
 @app.get(f"{API_PREFIX}/categories", tags=["catalog"])
 async def list_categories() -> list[dict[str, Any]]:
     return await _supabase_request(

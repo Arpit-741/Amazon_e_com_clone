@@ -14,7 +14,7 @@ Copy-Item .env.example .env
 uvicorn main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs` for interactive API documentation and `http://127.0.0.1:8000/health` for service status. Before Supabase is configured, health works and data endpoints return HTTP 503.
+Open `http://127.0.0.1:8000/` for the service information, `/docs` for interactive API documentation, and `/health` for service status. Before Supabase is configured, health works and data endpoints return HTTP 503.
 
 ## Supabase project
 

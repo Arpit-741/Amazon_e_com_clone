@@ -123,3 +123,9 @@ Time: 2026-12-14 23:47:13 IST
 Subject: Added checkout, order history, mock payment, atomic inventory updates, and seller order analytics.
 Files: src/App.jsx, src/components/CheckoutPage.jsx, src/components/CheckoutPage.css, src/components/OrderHistory.jsx, src/components/OrderHistory.css, src/components/ProductDetail.jsx, src/components/SellerDashboard.jsx, ../backend/main.py, ../backend/supabase/migrations/, ../backend/README.md, README.md, CHANGELOG.txt
 Reason: Complete the customer purchase flow and replace seller sample sales data with database-backed order summaries.
+
+# Change 22
+Time: 2026-12-15 00:19 IST
+Subject: Fixed the missing React useEffect import that crashed the app at startup and added a helpful FastAPI root response.
+Files: src/App.jsx, ../backend/main.py, ../backend/README.md, CHANGELOG.txt
+Reason: Resolve the blank frontend and make the backend homepage explain its health and API documentation routes.
