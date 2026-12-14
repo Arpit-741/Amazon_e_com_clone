@@ -111,3 +111,9 @@ Time: 2026-12-14 23:15:33 IST
 Subject: Connected customer and seller authentication, product search, and seller demo catalog onboarding to Supabase and FastAPI.
 Files: src/utils/api.js, src/App.jsx, src/components/AccountPage.jsx, src/components/Navbar.jsx, src/components/SearchResults.jsx, src/components/CartPage.jsx, src/components/SellerDashboard.jsx, .env.example, README.md, CHANGELOG.txt, ../backend/main.py, ../backend/README.md
 Reason: Begin replacing frontend-only account and catalog previews with live backend data while keeping sample listings owned by an authenticated seller.
+
+# Change 20
+Time: 2026-12-14 23:34:24 IST
+Subject: Connected seller product creation and the full signed-in cart flow to FastAPI while retaining local catalog fallback.
+Files: src/App.jsx, src/utils/api.js, src/components/SellerDashboard.jsx, src/components/CartPage.jsx, README.md, CHANGELOG.txt
+Reason: Let customers and sellers use persistent Supabase products and cart records through the project API.

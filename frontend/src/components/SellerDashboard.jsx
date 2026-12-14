@@ -40,6 +40,7 @@ function SellerDashboard({ onNavigate, onSignOut, authSession }) {
   const [showProductForm, setShowProductForm] = useState(false)
   const [productForm, setProductForm] = useState({ title: '', price: '', stock: '' })
   const [productFeedback, setProductFeedback] = useState('')
+  const [categories, setCategories] = useState([])
   const [storeName, setStoreName] = useState('Seller store')
   const [isLoading, setIsLoading] = useState(Boolean(authSession?.access_token))
   const [isSeeding, setIsSeeding] = useState(false)
@@ -50,12 +51,14 @@ function SellerDashboard({ onNavigate, onSignOut, authSession }) {
     if (!token) return
     setIsLoading(true)
     try {
-      const [profile, rows, counts] = await Promise.all([
+      const [profile, rows, counts, categoryRows] = await Promise.all([
         apiRequest('/api/v1/seller/profile', { token }),
         apiRequest('/api/v1/seller/products', { token }),
         apiRequest('/api/v1/seller/dashboard', { token }),
+        apiRequest('/api/v1/categories'),
       ])
       setStoreName(profile.store_name)
+      setCategories(categoryRows)
       setInventory(rows.map((row) => {
         const sample = products.find((product) => row.slug?.endsWith(product.id))
         return {
@@ -64,6 +67,7 @@ function SellerDashboard({ onNavigate, onSignOut, authSession }) {
         }
       }))
       setDashboardCounts(counts)
+      setProductForm((current) => ({ ...current, categoryId: current.categoryId || categoryRows[0]?.id || '' }))
       setProductFeedback('')
     } catch (error) {
       setProductFeedback(error.message)
@@ -97,8 +101,39 @@ function SellerDashboard({ onNavigate, onSignOut, authSession }) {
     setProductFeedback('')
   }
 
-  const submitProduct = (event) => {
+  const submitProduct = async (event) => {
     event.preventDefault()
+    if (token) {
+      const categoryId = productForm.categoryId || categories[0]?.id
+      if (!categoryId) {
+        setProductFeedback('No active product categories are available yet.')
+        return
+      }
+      const slugBase = productForm.title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'product'
+      setProductFeedback('')
+      try {
+        await apiRequest('/api/v1/seller/products', {
+          method: 'POST', token,
+          body: {
+            title: productForm.title.trim(),
+            slug: `${slugBase}-${Date.now()}`,
+            category_id: categoryId,
+            description: '',
+            price: Number(productForm.price),
+            currency: 'INR',
+            stock: Number(productForm.stock),
+            status: 'active',
+          },
+        })
+        await loadSellerData()
+        setProductForm({ title: '', price: '', stock: '', categoryId: categories[0]?.id || '' })
+        setShowProductForm(false)
+        setProductFeedback('Product saved to your Supabase store.')
+      } catch (error) {
+        setProductFeedback(error.message || 'The product could not be saved.')
+      }
+      return
+    }
     const addedProduct = {
       id: `seller-${Date.now()}`,
       title: productForm.title.trim(),
@@ -108,7 +143,7 @@ function SellerDashboard({ onNavigate, onSignOut, authSession }) {
       status: 'Active',
     }
     setInventory((current) => [addedProduct, ...current])
-    setProductForm({ title: '', price: '', stock: '' })
+    setProductForm({ title: '', price: '', stock: '', categoryId: '' })
     setShowProductForm(false)
     setProductFeedback('Product added to this dashboard preview.')
   }
@@ -185,6 +220,7 @@ function SellerDashboard({ onNavigate, onSignOut, authSession }) {
             {token && inventory.length === 0 && <button type="button" disabled={isSeeding} onClick={loadDemoCatalog}>{isSeeding ? 'Adding sample products…' : 'Load sample product catalog'}</button>}
             {showProductForm && <form className="seller-product-form" onSubmit={submitProduct}>
               <label>Product name<input required maxLength="90" value={productForm.title} onChange={(event) => setProductForm((current) => ({ ...current, title: event.target.value }))} /></label>
+              {token && <label>Category<select required value={productForm.categoryId || categories[0]?.id || ''} onChange={(event) => setProductForm((current) => ({ ...current, categoryId: event.target.value }))}><option value="" disabled>Select a category</option>{categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>}
               <label>Price (₹)<input required type="number" min="1" step="1" value={productForm.price} onChange={(event) => setProductForm((current) => ({ ...current, price: event.target.value }))} /></label>
               <label>Quantity<input required type="number" min="0" step="1" value={productForm.stock} onChange={(event) => setProductForm((current) => ({ ...current, stock: event.target.value }))} /></label>
               <button type="submit">Save listing</button>

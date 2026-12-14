@@ -43,11 +43,14 @@ function App() {
     let cancelled = false
     apiRequest('/api/v1/cart', { token }).then((rows) => {
       if (cancelled) return
-      setCartItems((rows || []).map((row) => ({
-        productId: row.product_id,
-        quantity: row.quantity,
-        product: toFrontendProduct(row.products || {}),
-      })))
+      setCartItems((current) => [
+        ...current.filter((item) => !isDatabaseId(item.productId)),
+        ...(rows || []).map((row) => ({
+          productId: row.product_id,
+          quantity: row.quantity,
+          product: toFrontendProduct(row.products || {}),
+        })),
+      ])
     }).catch(() => {
       if (!cancelled) setCartNotice('Your saved cart could not be loaded. Please sign in again.')
     })

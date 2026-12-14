@@ -1,3 +1,5 @@
+import { products as sampleProducts } from '../data/products.js'
+
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '')
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 const apiUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
@@ -54,7 +56,7 @@ export async function apiRequest(path, { method = 'GET', token, body } = {}) {
 }
 
 export function toFrontendProduct(row, fallback = null) {
-  const sample = fallback
+  const sample = fallback || sampleProducts.find((product) => row.slug?.endsWith(product.id))
   return {
     ...sample,
     id: row.id,
