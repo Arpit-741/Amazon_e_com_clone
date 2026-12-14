@@ -1,0 +1,114 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #0f1111;
+  background: #e3e6e6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.page-content {
+  width: min(1500px, 100%);
+  min-height: calc(100vh - 101px);
+  margin: 0 auto;
+  padding: 24px;
+  background: #e3e6e6;
+}
+
+.page-message {
+  min-height: 250px;
+  padding: clamp(24px, 6vw, 64px);
+  background: #fff;
+}
+
+.page-message h1 {
+  max-width: 700px;
+  margin: 12px 0;
+  font-size: clamp(28px, 5vw, 46px);
+}
+
+.page-message p {
+  max-width: 650px;
+  color: #565959;
+  line-height: 1.6;
+}
+
+.home-page-content {
+  width: min(1600px, 100%);
+  min-height: calc(100vh - 101px);
+  padding: 0;
+  overflow: hidden;
+  background: #e3e6e6;
+}
+
+main.page-content.seller-dashboard-content {
+  width: 100%;
+  min-height: 100vh;
+  padding: 0;
+  background: #f1f2f2;
+}
+
+.shop-button {
+  margin-top: 8px;
+  padding: 9px 18px;
+  border: 1px solid #fcd200;
+  border-radius: 20px;
+  background: #ffd814;
+  color: #111;
+  cursor: pointer;
+}
+
+.shop-button:hover {
+  background: #f7ca00;
+}
+
+.cart-notice {
+  position: fixed;
+  top: 118px;
+  right: 18px;
+  z-index: 10;
+  display: flex;
+  max-width: min(520px, calc(100vw - 24px));
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #b7d7c0;
+  border-radius: 4px;
+  background: #f3fff6;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 18%);
+  color: #0f1111;
+  font-size: 13px;
+}
+
+.cart-notice > span { flex: 1; }
+.cart-notice button { border: 0; background: transparent; color: #007185; cursor: pointer; font-size: 12px; white-space: nowrap; }
+.cart-notice .cart-notice-dismiss { color: #565959; font-size: 20px; line-height: 1; }
+
+@media (max-width: 560px) {
+  .page-content {
+    min-height: calc(100vh - 150px);
+    padding: 12px;
+  }
+
+  .home-page-content {
+    min-height: calc(100vh - 150px);
+    padding: 0;
+  }
+
+  .cart-notice { top: 148px; right: 8px; left: 8px; max-width: none; gap: 8px; padding: 10px; font-size: 12px; }
+}

@@ -1,0 +1,107 @@
+# Change 1
+Time: 2026-12-12 16:53:20 IST
+Subject: Set up the React + Vite frontend and preserved the original static page.
+Files: index.html, package.json, package-lock.json, vite.config.js, src/main.jsx, src/App.jsx, src/styles.css, README.md, legacy-static.html, .gitignore
+Reason: Establish a simple React foundation for building the project page by page.
+
+# Change 2
+Time: 2026-12-12 17:21:39 IST
+Subject: Added the reusable Amazon-style navigation with interactive search, menus, location, account, and cart controls.
+Files: src/components/Navbar.jsx, src/components/Navbar.css, src/App.jsx, src/styles.css
+Reason: Create a shared navigation bar as the first part of the homepage.
+
+# Change 3
+Time: 2026-12-12 17:44:14 IST
+Subject: Added the homepage hero banner using the existing promotional image.
+Files: src/components/HomeHero.jsx, src/components/HomeHero.css, src/App.jsx, src/styles.css, README.md
+Reason: Build the next homepage section while reusing the project's available artwork.
+
+# Change 4
+Time: 2026-12-12 17:48:58 IST
+Subject: Reduced the hero height and enlarged the navigation logo for desktop and mobile.
+Files: src/components/HomeHero.css, src/components/Navbar.css
+Reason: Match the user's requested proportions more closely.
+
+# Change 5
+Time: 2026-12-12 17:53:29 IST
+Subject: Added this concise project change log.
+Files: CHANGELOG.txt
+Reason: Keep a timestamped record of frontend changes and why they were made.
+
+# Change 7
+Time: 2026-12-12 18:43:29 IST
+Subject: Rebuilt the hero as a New Year photo/video carousel, added a six-image Today’s Deals grid, and created the Bazaar page.
+Files: src/App.jsx, src/components/HomeHero.jsx, src/components/HomeHero.css, src/components/TodayDeals.jsx, src/components/TodayDeals.css, src/components/BazaarPage.jsx, src/components/BazaarPage.css, README.md; removed src/components/HomeDealRail.jsx and src/components/HomeDealRail.css
+Reason: Match the reorganized resource folders and the current Amazon.in homepage reference.
+
+# Change 6
+Time: 2026-12-12 18:06:28 IST
+Subject: Added a horizontal deal rail with all resource images and videos, discount badges, and scroll controls.
+Files: src/components/HomeDealRail.jsx, src/components/HomeDealRail.css, src/App.jsx, README.md, CHANGELOG.txt
+Reason: Bring the project's available product media into the homepage in an Amazon-style scrollable row.
+
+# Change 8
+Time: 2026-12-12 19:05:13 IST
+Subject: Fixed production media paths for the hero, deals, Bazaar banner, and logo; recorded the Amazon.com survey and homepage plan.
+Files: src/utils/media.js, src/components/HomeHero.jsx, src/components/TodayDeals.jsx, src/components/BazaarPage.jsx, src/components/Navbar.jsx, README.md, AMAZON_COM_SURVEY.md, CHANGELOG.txt
+Reason: Ensure local media is bundled into the production build and document the observed homepage structure for the next implementation steps.
+
+# Change 9
+Time: 2026-12-12 19:52:56 IST
+Subject: Recorded the current Amazon.com hero, homepage sections, footer, and 20 downloaded image candidates.
+Files: AMAZON_COM_SURVEY.md, CHANGELOG.txt
+Reason: Capture the fallback storefront survey and give the user a broad set of current images to review.
+
+# Change 10
+Time: 2026-12-12 20:07:02 IST
+Subject: Downloaded 20 Amazon.com hero and category image candidates directly into the project resource folder.
+Files: resourse/Amazon.com-candidates/ (20 image files), AMAZON_COM_SURVEY.md, CHANGELOG.txt
+Reason: Make the surveyed images accessible in the project after the browser's temporary folder could not be opened or copied from.
+
+# Change 11
+Time: 2026-12-12 20:23:39 IST
+Subject: Replaced the seasonal hero with an Amazon.in-style campaign carousel and added a reusable storefront footer.
+Files: src/components/HomeHero.jsx, src/components/HomeHero.css, src/components/Footer.jsx, src/components/Footer.css, src/components/TodayDeals.jsx, src/App.jsx, AMAZON_IN_SURVEY.md, CHANGELOG.txt
+Reason: Match the current Amazon.in homepage structure and document the next implementation steps.
+
+# Change 12
+Time: 2026-12-12 20:34:56 IST
+Subject: Reworked Today’s Deals as a horizontal product rail with scroll controls, offer labels, and working browse actions.
+Files: src/components/TodayDeals.jsx, src/components/TodayDeals.css, src/App.jsx, AMAZON_IN_SURVEY.md, CHANGELOG.txt
+Reason: Match Amazon’s deal browsing pattern and make the existing promotional assets easier to explore.
+
+# Change 13
+Time: 2026-12-12 20:46:55 IST
+Subject: Added four reusable Amazon-style category panels with linked image tiles for computers, fitness, apparel, and home.
+Files: src/components/CategoryPanels.jsx, src/components/CategoryPanels.css, src/utils/media.js, src/App.jsx, AMAZON_IN_SURVEY.md, CHANGELOG.txt
+Reason: Extend the homepage with category browsing using the local image collection.
+
+# Change 14
+Time: 2026-12-12 21:07:53 IST
+Subject: Added reusable product cards and a searchable results page with department filters, result counts, and sorting.
+Files: src/data/products.js, src/components/ProductCard.jsx, src/components/ProductCard.css, src/components/SearchResults.jsx, src/components/SearchResults.css, src/App.jsx, AMAZON_IN_SURVEY.md, CHANGELOG.txt
+Reason: Replace the search placeholder with a usable frontend catalog browsing experience.
+
+# Change 15
+Time: 2026-12-12 21:20:54 IST
+Subject: Added a reusable product detail page and connected product cards, quantity controls, cart contents, and subtotal through shared cart state.
+Files: src/App.jsx, src/components/ProductCard.jsx, src/components/ProductCard.css, src/components/ProductDetail.jsx, src/components/ProductDetail.css, src/components/CartPage.jsx, src/components/CartPage.css, src/data/products.js, src/styles.css, AMAZON_IN_SURVEY.md, CHANGELOG.txt
+Reason: Complete the main product-to-cart shopping flow for the frontend prototype.
+
+# Change 16
+Time: 2026-12-12 21:32:21 IST
+Subject: Added focused customer and seller sign-in/sign-up forms with validation, route switching, and demo submission feedback.
+Files: src/components/AccountPage.jsx, src/components/AccountPage.css, src/App.jsx, AMAZON_IN_SURVEY.md, CHANGELOG.txt
+Reason: Build the planned account screens while backend authentication is developed separately.
+
+# Change 17
+Time: 2026-12-12 21:49:17 IST
+Subject: Added a responsive seller dashboard preview with overview metrics, inventory, sample orders, reports, and local product listing creation.
+Files: src/components/SellerDashboard.jsx, src/components/SellerDashboard.css, src/components/AccountPage.jsx, src/components/AccountPage.css, src/App.jsx, src/styles.css, AMAZON_IN_SURVEY.md, CHANGELOG.txt
+Reason: Complete the seller-facing frontend workspace before connecting dashboard data to the backend.
+
+# Change 18
+Time: 2026-12-14 22:22:06 IST
+Subject: Added a compact Mermaid knowledge graph summarizing the project's goals, decisions, implementation status, and next work.
+Files: PROJECT_CONTEXT_GRAPH.md, CHANGELOG.txt
+Reason: Preserve a quick project handoff so future work can resume without reviewing the full conversation.

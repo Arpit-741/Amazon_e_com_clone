@@ -1,0 +1,55 @@
+.bazaar-page {
+  width: min(1500px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 20px 0 40px;
+}
+
+.bazaar-back-button {
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border: 1px solid #d5d9d9;
+  border-radius: 4px;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+}
+
+.bazaar-page-content {
+  padding: clamp(18px, 3vw, 32px);
+  background: #fff;
+}
+
+.bazaar-page-content h1 {
+  margin: 0;
+  color: #111;
+  font-size: clamp(26px, 4vw, 38px);
+}
+
+.bazaar-page-content > p:first-of-type {
+  margin: 8px 0 22px;
+  color: #565959;
+}
+
+.bazaar-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bazaar-page-content .bazaar-mobile-note {
+  margin: 12px 0 0;
+  color: #565959;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .bazaar-page {
+    width: calc(100% - 24px);
+    padding-top: 12px;
+  }
+
+  .bazaar-page-content {
+    padding: 14px;
+  }
+}

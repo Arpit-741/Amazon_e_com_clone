@@ -1,0 +1,130 @@
+.amazon-footer {
+  width: 100%;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #232f3e;
+}
+
+.footer-back-top {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  background: #37475a;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.footer-back-top:hover { background: #485769; }
+
+.footer-main {
+  padding: 42px 24px 34px;
+  border-bottom: 1px solid #3a4553;
+}
+
+.footer-link-groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 180px));
+  justify-content: center;
+  gap: clamp(32px, 7vw, 100px);
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.footer-link-group h2 {
+  margin: 0 0 13px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.footer-link-group a {
+  display: block;
+  margin: 0 0 10px;
+  color: #ddd;
+  font-size: 13px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.footer-link-group a:hover,
+.footer-services a:hover { text-decoration: underline; }
+
+.footer-locale {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 34px auto 0;
+}
+
+.footer-logo {
+  display: inline-flex;
+  align-items: center;
+  width: 100px;
+  height: 38px;
+  margin-right: 32px;
+}
+
+.footer-logo img { width: 100%; height: auto; }
+
+.footer-locale button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #848e99;
+  border-radius: 3px;
+  background: transparent;
+  color: #ddd;
+  font-size: 12px;
+}
+
+.footer-services {
+  padding: 30px 20px 24px;
+  background: #131a22;
+  text-align: center;
+}
+
+.footer-services > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 34px;
+  max-width: 1000px;
+  margin: 0 auto 22px;
+}
+
+.footer-services a {
+  min-width: 145px;
+  color: #ddd;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+  text-decoration: none;
+}
+
+.footer-services a span {
+  display: block;
+  color: #999;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.footer-services p {
+  margin: 7px 0 0;
+  color: #ddd;
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  .footer-main { padding: 30px 20px; }
+  .footer-link-groups { grid-template-columns: repeat(2, minmax(0, 180px)); gap: 28px 22px; }
+  .footer-locale { flex-wrap: wrap; margin-top: 26px; }
+  .footer-logo { width: 85px; margin-right: 12px; }
+}
+
+@media (max-width: 380px) {
+  .footer-link-groups { grid-template-columns: 1fr 1fr; gap: 24px 14px; }
+  .footer-link-group h2 { font-size: 14px; }
+  .footer-link-group a { font-size: 12px; }
+}

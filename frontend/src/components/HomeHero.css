@@ -1,0 +1,68 @@
+.home-hero {
+  position: relative;
+  width: 100%;
+  padding: 16px 22px 28px;
+  background: #e3e6e6;
+}
+
+.home-hero-track {
+  display: flex;
+  gap: 12px;
+  width: min(1500px, 100%);
+  margin: 0 auto;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.home-hero-track::-webkit-scrollbar { display: none; }
+
+.home-hero-card {
+  flex: 0 0 calc((100% - 36px) / 4);
+  aspect-ratio: 0.62;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f7f7f7;
+  scroll-snap-align: start;
+}
+
+.home-hero-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-hero-arrow {
+  position: absolute;
+  top: 48%;
+  z-index: 2;
+  display: grid;
+  width: 44px;
+  height: 76px;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 1px solid #d5d9d9;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 2px 7px rgb(0 0 0 / 20%);
+  color: #111;
+  cursor: pointer;
+  font-size: 42px;
+  line-height: 1;
+}
+
+.home-hero-arrow:hover { background: #f7fafa; }
+.home-hero-arrow-left { left: 10px; }
+.home-hero-arrow-right { right: 10px; }
+
+@media (max-width: 900px) {
+  .home-hero-card { flex-basis: calc((100% - 12px) / 2); }
+}
+
+@media (max-width: 560px) {
+  .home-hero { padding: 10px 12px 20px; }
+  .home-hero-card { flex-basis: 78%; aspect-ratio: 0.7; }
+  .home-hero-arrow { display: none; }
+}

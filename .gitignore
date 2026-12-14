@@ -1,0 +1,17 @@
+# Local environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Python environments and generated files
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node/Vite generated files
+node_modules/
+dist/
+coverage/
