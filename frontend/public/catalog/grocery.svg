@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-labelledby="title">
+  <title id="title">Demo grocery collection</title>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f5ecd2"/><stop offset="1" stop-color="#d8ebd5"/></linearGradient></defs>
+  <rect width="600" height="600" rx="28" fill="url(#bg)"/>
+  <ellipse cx="300" cy="478" rx="190" ry="26" fill="#759275" opacity=".32"/>
+  <path d="M157 251h286l-25 206H182z" fill="#b8733c"/><path d="M184 263h232l-20 175H204z" fill="#f2cc82"/>
+  <path d="M205 259c2-79 44-122 95-122s93 43 95 122" fill="none" stroke="#54775e" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="240" cy="302" r="43" fill="#c9523f"/><path d="M240 259c-8-16-21-17-27-15 4 12 13 20 27 19 13-13 25-11 31-7-6 11-18 18-31 16" fill="#587d50"/>
+  <circle cx="342" cy="322" r="38" fill="#e9a83a"/><path d="M342 284c-3-14 6-24 18-29 2 14-4 26-16 32" fill="#688c54"/>
+  <rect x="276" y="344" width="48" height="91" rx="9" fill="#f6f2dc"/><path d="M287 344v-20h26v20" fill="#587d50"/><path d="M285 383h30" stroke="#d4b865" stroke-width="7"/>
+  <text x="300" y="525" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#365c3c">GROCERY &amp; PANTRY</text>
+</svg>

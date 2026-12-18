@@ -20,6 +20,10 @@ Open `http://127.0.0.1:8000/` for the service information, `/docs` for interacti
 
 The project URL and publishable key are configured in the local `.env`. The hosted project is tracked by the ordered SQL files in `supabase/migrations/`; `schema.sql` is the readable initial baseline and matches the first migration. For a fresh project, apply the migration files in filename order. Apply migrations before using their corresponding endpoints. Keep `.env` private; never put a Supabase secret/service-role key in frontend configuration. Browser sign-in uses Supabase Auth, then sends its access token to this API as `Authorization: Bearer <access_token>`.
 
+## Demo catalog
+
+The frontend includes a 50-product demo catalog across ten departments. The matching database seed belongs to the confirmed Auth user `demo.seller@example.com`. Create that test user in Supabase Authentication → Users, mark its email confirmed so no confirmation email is sent, then create an active `seller_profiles` row with store name `Amazon Clone Demo Store` and business email `demo.seller@example.com`. Run `supabase/demo_catalog_seed.sql` in the Supabase SQL Editor to insert or refresh the 50 matching active products. Create `demo.customer@example.com` the same way for customer-flow demonstrations. Set passwords in the Supabase dashboard and share them only with the intended demonstrator; they are not stored in the repository.
+
 ## Initial routes
 
 | Method | Route | Purpose |

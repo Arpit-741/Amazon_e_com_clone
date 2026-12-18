@@ -129,3 +129,9 @@ Time: 2026-12-15 00:19 IST
 Subject: Fixed the missing React useEffect import that crashed the app at startup and added a helpful FastAPI root response.
 Files: src/App.jsx, ../backend/main.py, ../backend/README.md, CHANGELOG.txt
 Reason: Resolve the blank frontend and make the backend homepage explain its health and API documentation routes.
+
+# Change 23
+Time: 2026-12-18 09:45 IST
+Subject: Added the frontend and database seed for a 50-item catalog, created Books and Grocery categories in Supabase, and documented demo account setup.
+Files: src/data/products.js, public/catalog/, AMAZON_IN_CATEGORIES_RESEARCH.md, CHANGELOG.txt, ../backend/supabase/schema.sql, ../backend/supabase/migrations/20261218041244_add_demo_catalog_categories.sql, ../backend/supabase/demo_catalog_seed.sql, ../backend/README.md
+Reason: Give the storefront useful catalog data for college demonstrations and expand the database with two missing departments.

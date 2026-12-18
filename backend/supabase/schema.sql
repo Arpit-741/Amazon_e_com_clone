@@ -371,5 +371,7 @@ insert into public.categories (name, slug) values
     ('Toys & Games', 'toys-games'),
     ('Apparel', 'apparel'),
     ('Computers', 'computers'),
-    ('Fitness', 'fitness')
+    ('Fitness', 'fitness'),
+    ('Books', 'books'),
+    ('Grocery & Gourmet Foods', 'grocery-gourmet-foods')
 on conflict (slug) do update set name = excluded.name;

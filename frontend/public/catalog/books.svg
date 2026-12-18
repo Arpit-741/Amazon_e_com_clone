@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-labelledby="title">
+  <title id="title">Demo books collection</title>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#e8f4f7"/><stop offset="1" stop-color="#c4dfe8"/></linearGradient></defs>
+  <rect width="600" height="600" rx="28" fill="url(#bg)"/>
+  <ellipse cx="304" cy="478" rx="195" ry="28" fill="#8ba9af" opacity=".35"/>
+  <g transform="rotate(-8 220 310)"><rect x="130" y="145" width="178" height="285" rx="9" fill="#173f5f"/><rect x="145" y="162" width="148" height="248" rx="4" fill="#f4e3bd"/><path d="M168 210h104M168 226h82M168 338h104" stroke="#9f7746" stroke-width="8" stroke-linecap="round"/><circle cx="220" cy="285" r="38" fill="#d78a48"/></g>
+  <g transform="rotate(7 380 310)"><rect x="315" y="130" width="155" height="300" rx="9" fill="#a53f36"/><rect x="329" y="148" width="127" height="262" rx="4" fill="#fbf0db"/><path d="M350 194h85M350 210h68M350 335h85" stroke="#b88454" stroke-width="7" stroke-linecap="round"/><path d="M355 275l26-40 26 40z" fill="#e0ad55"/></g>
+  <text x="300" y="530" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#23404b">BOOKS &amp; READING</text>
+</svg>
